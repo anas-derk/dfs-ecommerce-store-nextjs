@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Next.js and production output
+/.next/
+/out/
+/build/
+
+# Test coverage
+/coverage/
+
+# Environment files (keep templates tracked)
+.env*
+!.env.example
+!.env.sample
+!.env.template
+
+# Logs
+*.log
+
+# Vercel
+/.vercel/
+
+# TypeScript generated files
+*.tsbuildinfo
+next-env.d.ts
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
