@@ -74,8 +74,6 @@ export default function StoreFront() {
         "cat-appliances",
       ])
   );
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const allCategories = useMemo(() => flattenCategories(CATEGORY_TREE), []);
 
@@ -131,29 +129,6 @@ export default function StoreFront() {
     handleSelectCategory(res.category.id);
   };
 
-  const addToCart = (product) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
-        );
-      }
-      return [...prev, { ...product, qty: 1 }];
-    });
-  };
-
-  const updateCartQty = (id, delta) => {
-    setCart((prev) =>
-      prev
-        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
-        .filter((item) => item.qty > 0)
-    );
-  };
-
-  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
   return (
     <div className="store-shell">
       <header className="topbar">
@@ -187,14 +162,6 @@ export default function StoreFront() {
             </button>
           </form>
 
-          <button
-            type="button"
-            className="btn cart-btn"
-            onClick={() => setIsCartOpen(true)}
-          >
-            <span>🛒 السلة</span>
-            <span className="cart-badge">{cartCount}</span>
-          </button>
         </div>
       </header>
 
@@ -307,70 +274,12 @@ export default function StoreFront() {
                     <span className="product-price">${product.price}</span>
                     <span className="product-rating">★ {product.rating}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary add-btn"
-                    onClick={() => addToCart(product)}
-                  >
-                    أضف إلى السلة
-                  </button>
                 </div>
               </article>
             ))}
           </section>
         </main>
       </div>
-
-      {/* Cart Drawer */}
-      {isCartOpen && (
-        <div className="drawer-backdrop" onClick={() => setIsCartOpen(false)}>
-          <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="drawer-header">
-              <h2>سلة المشتريات ({cartCount})</h2>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setIsCartOpen(false)}
-              >
-                إغلاق
-              </button>
-            </div>
-            <div className="drawer-items">
-              {cart.length === 0 ? (
-                <p className="empty-cart">السلة فارغة حالياً. أضف منتجات من المتجر!</p>
-              ) : (
-                cart.map((item) => (
-                  <div key={item.id} className="cart-item">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>${item.price} × {item.qty}</small>
-                    </div>
-                    <div className="qty-controls">
-                      <button type="button" onClick={() => updateCartQty(item.id, -1)}>-</button>
-                      <span>{item.qty}</span>
-                      <button type="button" onClick={() => updateCartQty(item.id, 1)}>+</button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-            <div className="drawer-footer">
-              <strong>الإجمالي: ${cartTotal}</strong>
-              <button
-                type="button"
-                className="btn btn-success"
-                disabled={cart.length === 0}
-                onClick={() => {
-                  setCart([]);
-                  setIsCartOpen(false);
-                }}
-              >
-                إتمام الطلب
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
     </div>
   );
 }
